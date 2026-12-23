@@ -35,13 +35,20 @@ export class WishlistsController {
     return this.wishlistsService.findMany({});
   }
 
+  @Get('me')
+  async findOwn(@Request() req: { user: User }) {
+    return this.wishlistsService.findMany({ owner: { id: req.user.id } });
+  }
+
   @Get(':id')
   async findOne(@Param('id', ParseIntPipe) id: number) {
     const wishlist = await this.wishlistsService.findById(id);
     if (!wishlist) {
       throw new NotFoundException('Вишлист не найден');
     }
-    return wishlist;
+    const { owner, ...rest } = wishlist;
+    const { password: ownerPassword, ...safeOwner } = owner;
+    return { ...rest, owner: safeOwner };
   }
 
   @Patch(':id')
