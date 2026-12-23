@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Offer } from './entities/offer.entity';
+import { WishesService } from '../wishes/wishes.service';
 import { OffersService } from './offers.service';
 
 describe('OffersService', () => {
@@ -12,6 +13,10 @@ describe('OffersService', () => {
         OffersService,
         {
           provide: getRepositoryToken(Offer),
+          useValue: {},
+        },
+        {
+          provide: WishesService,
           useValue: {},
         },
       ],
