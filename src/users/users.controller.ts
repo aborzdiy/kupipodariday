@@ -74,4 +74,17 @@ export class UsersController {
     const { password, ...safeUser } = user;
     return safeUser;
   }
+
+  @Get(':username/wishes')
+  async findWishesByUsername(
+    @Request() req: { params: { username: string } },
+  ) {
+    const user = await this.usersService.findOne({
+      username: req.params.username,
+    });
+    if (!user) {
+      throw new NotFoundException('Пользователь не найден');
+    }
+    return this.wishesService.findMany({ owner: { id: user.id } });
+  }
 }

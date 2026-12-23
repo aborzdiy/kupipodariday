@@ -70,4 +70,12 @@ export class WishesController {
   ) {
     return this.wishesService.removeForUser(req.user.id, id);
   }
+
+  @Post(':id/copy')
+  copy(
+    @Request() req: { user: User },
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.wishesService.copyForUser(req.user.id, id);
+  }
 }

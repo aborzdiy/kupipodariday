@@ -58,6 +58,24 @@ export class WishesService {
     });
   }
 
+  async copyForUser(userId: number, wishId: number): Promise<Wish> {
+    const wish = await this.wishesRepository.findOne({
+      where: { id: wishId },
+      relations: { owner: true },
+    });
+    if (!wish) {
+      throw new NotFoundException('Подарок не найден');
+    }
+    await this.wishesRepository.increment({ id: wishId }, 'copied', 1);
+    const { id, createdAt, updatedAt, owner, offers, ...data } = wish;
+    return this.create({
+      ...data,
+      raised: 0,
+      copied: 0,
+      owner: { id: userId } as User,
+    });
+  }
+
   async findManyByIds(ids: number[]) {
     if (!ids || ids.length === 0) {
       return [];

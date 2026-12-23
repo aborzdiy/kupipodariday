@@ -51,6 +51,13 @@ export class OffersService {
     });
   }
 
+  async findById(id: number) {
+    return this.offersRepository.findOne({
+      where: { id },
+      relations: { user: true, item: true },
+    });
+  }
+
   async createForUser(dto: CreateOfferDto, user: User) {
     const wish = await this.wishesService.findById(dto.itemId);
     if (!wish) {

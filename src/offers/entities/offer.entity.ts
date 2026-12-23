@@ -8,6 +8,7 @@ import {
 } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
 import { Wish } from '../../wishes/entities/wish.entity';
+import { ColumnNumericTransformer } from '../../common/column-numeric.transformer';
 
 @Entity()
 export class Offer {
@@ -26,7 +27,11 @@ export class Offer {
   @ManyToOne(() => Wish, (wish) => wish.offers)
   item: Wish;
 
-  @Column('numeric', { precision: 10, scale: 2 })
+  @Column('numeric', {
+    precision: 10,
+    scale: 2,
+    transformer: ColumnNumericTransformer,
+  })
   amount: number;
 
   @Column({ default: false })
