@@ -21,13 +21,13 @@ import { User } from './entities/user.entity';
 @Controller('users')
 export class UsersController {
   constructor(
-    private usersService: UsersService,
-    private wishesService: WishesService,
+    private readonly usersService: UsersService,
+    private readonly wishesService: WishesService,
   ) {}
 
   @Get('me')
   async findOwn(@Request() req: { user: User }) {
-    const { password, ...user } = req.user;
+    const { password: _password, ...user } = req.user;
     return user;
   }
 
@@ -45,7 +45,7 @@ export class UsersController {
     if (!updatedUser) {
       throw new NotFoundException('Пользователь не найден');
     }
-    const { password, ...user } = updatedUser;
+    const { password: _password, ...user } = updatedUser;
     return user;
   }
 
@@ -55,7 +55,7 @@ export class UsersController {
       { username: ILike(`%${queryDto.query}%`) },
       { email: ILike(`%${queryDto.query}%`) },
     ]);
-    return users.map(({ password, ...user }) => user);
+    return users.map(({ password: _password, ...user }) => user);
   }
 
   @Get('me/wishes')
@@ -71,7 +71,7 @@ export class UsersController {
     if (!user) {
       throw new NotFoundException('Пользователь не найден');
     }
-    const { password, email, ...safeUser } = user;
+    const { password: _password, email: _email, ...safeUser } = user;
     return safeUser;
   }
 

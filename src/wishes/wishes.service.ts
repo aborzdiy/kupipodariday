@@ -14,7 +14,7 @@ import { UpdateWishDto } from './dto/update-wish.dto';
 export class WishesService {
   constructor(
     @InjectRepository(Wish)
-    private wishesRepository: Repository<Wish>,
+    private readonly wishesRepository: Repository<Wish>,
   ) {}
 
   create(wish: Partial<Wish>) {
@@ -67,7 +67,14 @@ export class WishesService {
       throw new NotFoundException('Подарок не найден');
     }
     await this.wishesRepository.increment({ id: wishId }, 'copied', 1);
-    const { id, createdAt, updatedAt, owner, offers, ...data } = wish;
+    const {
+      id: _id,
+      createdAt: _createdAt,
+      updatedAt: _updatedAt,
+      owner: _owner,
+      offers: _offers,
+      ...data
+    } = wish;
     return this.create({
       ...data,
       raised: 0,
@@ -113,7 +120,7 @@ export class WishesService {
         'Нельзя изменить стоимость: уже есть желающие скинуться',
       );
     }
-    const { raised, ...updateData } = dto as unknown as Partial<Wish>;
+    const { raised: _raised, ...updateData } = dto as unknown as Partial<Wish>;
     await this.updateOne({ id: wishId, owner: { id: userId } }, updateData);
     const updatedWish = await this.findOne({ id: wishId });
     if (!updatedWish) {

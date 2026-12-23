@@ -20,7 +20,7 @@ import { User } from '../users/entities/user.entity';
 @UseGuards(JwtAuthGuard)
 @Controller('wishlists')
 export class WishlistsController {
-  constructor(private wishlistsService: WishlistsService) {}
+  constructor(private readonly wishlistsService: WishlistsService) {}
 
   @Post()
   create(
@@ -47,7 +47,7 @@ export class WishlistsController {
       throw new NotFoundException('Вишлист не найден');
     }
     const { owner, ...rest } = wishlist;
-    const { password: ownerPassword, ...safeOwner } = owner;
+    const { password: _password, ...safeOwner } = owner;
     return { ...rest, owner: safeOwner };
   }
 
