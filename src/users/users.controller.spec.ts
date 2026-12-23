@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
+import { WishesService } from '../wishes/wishes.service';
 
 describe('UsersController', () => {
   let controller: UsersController;
@@ -11,6 +12,10 @@ describe('UsersController', () => {
       providers: [
         {
           provide: UsersService,
+          useValue: {},
+        },
+        {
+          provide: WishesService,
           useValue: {},
         },
       ],

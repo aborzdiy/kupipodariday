@@ -12,6 +12,7 @@ import { ILike } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { UsersService } from './users.service';
+import { WishesService } from '../wishes/wishes.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { FindUserDto } from './dto/find-user.dto';
 import { User } from './entities/user.entity';
@@ -19,7 +20,10 @@ import { User } from './entities/user.entity';
 @UseGuards(JwtAuthGuard)
 @Controller('users')
 export class UsersController {
-  constructor(private usersService: UsersService) {}
+  constructor(
+    private usersService: UsersService,
+    private wishesService: WishesService,
+  ) {}
 
   @Get('me')
   async findOwn(@Request() req: { user: User }) {
@@ -52,6 +56,11 @@ export class UsersController {
       { email: ILike(`%${queryDto.query}%`) },
     ]);
     return users.map(({ password, ...user }) => user);
+  }
+
+  @Get('me/wishes')
+  async findOwnWishes(@Request() req: { user: User }) {
+    return this.wishesService.findMany({ owner: { id: req.user.id } });
   }
 
   @Get(':username')

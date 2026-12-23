@@ -1,7 +1,14 @@
-import { Injectable } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsWhere, Repository } from 'typeorm';
+import { FindOptionsWhere, In, Repository } from 'typeorm';
 import { Wish } from './entities/wish.entity';
+import { User } from '../users/entities/user.entity';
+import { CreateWishDto } from './dto/create-wish.dto';
+import { UpdateWishDto } from './dto/update-wish.dto';
 
 @Injectable()
 export class WishesService {
@@ -18,7 +25,7 @@ export class WishesService {
     return this.wishesRepository.findOne({ where: query });
   }
 
-  findMany(query: FindOptionsWhere<Wish>) {
+  findMany(query: FindOptionsWhere<Wish> | FindOptionsWhere<Wish>[]) {
     return this.wishesRepository.find({ where: query });
   }
 
@@ -28,5 +35,72 @@ export class WishesService {
 
   removeOne(query: FindOptionsWhere<Wish>) {
     return this.wishesRepository.delete(query);
+  }
+
+  async findById(id: number) {
+    return this.wishesRepository.findOne({
+      where: { id },
+      relations: { owner: true },
+    });
+  }
+
+  async findManyByIds(ids: number[]) {
+    if (!ids || ids.length === 0) {
+      return [];
+    }
+    return this.wishesRepository.find({ where: { id: In(ids) } });
+  }
+
+  async createForUser(dto: CreateWishDto, owner: User): Promise<Wish> {
+    return this.create({ ...dto, owner, raised: 0, copied: 0 });
+  }
+
+  async updateForUser(
+    userId: number,
+    wishId: number,
+    dto: UpdateWishDto,
+  ): Promise<Wish> {
+    const wish = await this.wishesRepository.findOne({
+      where: { id: wishId },
+      relations: { owner: true },
+    });
+    if (!wish) {
+      throw new NotFoundException('Подарок не найден');
+    }
+    if (wish.owner.id !== userId) {
+      throw new ForbiddenException('Нельзя изменять чужие подарки');
+    }
+    const dtoRecord = dto as unknown as Record<string, unknown>;
+    if (dtoRecord.raised !== undefined) {
+      throw new ForbiddenException(
+        'Сумма собранных средств недоступна для изменения',
+      );
+    }
+    if (dtoRecord.price !== undefined && Number(wish.raised) > 0) {
+      throw new ForbiddenException(
+        'Нельзя изменить стоимость: уже есть желающие скинуться',
+      );
+    }
+    const { raised, ...updateData } = dto as unknown as Partial<Wish>;
+    await this.updateOne({ id: wishId, owner: { id: userId } }, updateData);
+    const updatedWish = await this.findOne({ id: wishId });
+    if (!updatedWish) {
+      throw new NotFoundException('Подарок не найден');
+    }
+    return updatedWish;
+  }
+
+  async removeForUser(userId: number, wishId: number) {
+    const wish = await this.wishesRepository.findOne({
+      where: { id: wishId },
+      relations: { owner: true },
+    });
+    if (!wish) {
+      throw new NotFoundException('Подарок не найден');
+    }
+    if (wish.owner.id !== userId) {
+      throw new ForbiddenException('Нельзя удалять чужие подарки');
+    }
+    return this.removeOne({ id: wishId });
   }
 }
