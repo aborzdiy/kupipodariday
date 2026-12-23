@@ -4,13 +4,16 @@ import {
   Get,
   NotFoundException,
   Patch,
+  Post,
   Request,
   UseGuards,
 } from '@nestjs/common';
+import { ILike } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { UsersService } from './users.service';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { FindUserDto } from './dto/find-user.dto';
 import { User } from './entities/user.entity';
 
 @UseGuards(JwtAuthGuard)
@@ -40,6 +43,15 @@ export class UsersController {
     }
     const { password, ...user } = updatedUser;
     return user;
+  }
+
+  @Post('find')
+  async findMany(@Body() queryDto: FindUserDto) {
+    const users = await this.usersService.findMany([
+      { username: ILike(`%${queryDto.query}%`) },
+      { email: ILike(`%${queryDto.query}%`) },
+    ]);
+    return users.map(({ password, ...user }) => user);
   }
 
   @Get(':username')

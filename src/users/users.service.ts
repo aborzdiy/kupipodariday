@@ -18,7 +18,7 @@ export class UsersService {
     return this.usersRepository.findOne({ where: query });
   }
 
-  findMany(query: FindOptionsWhere<User>) {
+  findMany(query: FindOptionsWhere<User> | FindOptionsWhere<User>[]) {
     return this.usersRepository.find({ where: query });
   }
 
