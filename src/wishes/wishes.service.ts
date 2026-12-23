@@ -44,6 +44,20 @@ export class WishesService {
     });
   }
 
+  findLast() {
+    return this.wishesRepository.find({
+      order: { createdAt: 'DESC' },
+      take: 40,
+    });
+  }
+
+  findTop() {
+    return this.wishesRepository.find({
+      order: { copied: 'DESC' },
+      take: 20,
+    });
+  }
+
   async findManyByIds(ids: number[]) {
     if (!ids || ids.length === 0) {
       return [];

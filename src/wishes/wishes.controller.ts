@@ -35,6 +35,16 @@ export class WishesController {
     return this.wishesService.findMany({});
   }
 
+  @Get('last')
+  findLast() {
+    return this.wishesService.findLast();
+  }
+
+  @Get('top')
+  findTop() {
+    return this.wishesService.findTop();
+  }
+
   @Get(':id')
   async findOne(@Param('id', ParseIntPipe) id: number) {
     const wish = await this.wishesService.findById(id);
