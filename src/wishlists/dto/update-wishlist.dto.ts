@@ -25,5 +25,5 @@ export class UpdateWishlistDto {
   @IsOptional()
   @IsArray()
   @IsNumber({}, { each: true })
-  items: number[];
+  itemsId: number[];
 }

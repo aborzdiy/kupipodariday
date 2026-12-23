@@ -71,7 +71,7 @@ export class UsersController {
     if (!user) {
       throw new NotFoundException('Пользователь не найден');
     }
-    const { password, ...safeUser } = user;
+    const { password, email, ...safeUser } = user;
     return safeUser;
   }
 

@@ -47,8 +47,9 @@ export class WishlistsService {
   }
 
   async createForUser(dto: CreateWishlistDto, owner: User): Promise<Wishlist> {
-    const items = await this.wishesService.findManyByIds(dto.items);
-    return this.create({ ...dto, items, owner });
+    const { itemsId, ...data } = dto;
+    const items = await this.wishesService.findManyByIds(itemsId);
+    return this.create({ ...data, items, owner });
   }
 
   async updateForUser(
@@ -66,10 +67,10 @@ export class WishlistsService {
     if (wishlist.owner.id !== userId) {
       throw new ForbiddenException('Нельзя изменять чужие вишлисты');
     }
-    const { items: itemIds, ...rest } = dto;
+    const { itemsId, ...rest } = dto;
     const updateData: Partial<Wishlist> = { ...rest };
-    if (itemIds) {
-      updateData.items = await this.wishesService.findManyByIds(itemIds);
+    if (itemsId) {
+      updateData.items = await this.wishesService.findManyByIds(itemsId);
     }
     await this.updateOne(
       { id: wishlistId, owner: { id: userId } },
@@ -83,16 +84,14 @@ export class WishlistsService {
   }
 
   async removeForUser(userId: number, wishlistId: number) {
-    const wishlist = await this.wishlistsRepository.findOne({
-      where: { id: wishlistId },
-      relations: { owner: true },
-    });
+    const wishlist = await this.findById(wishlistId);
     if (!wishlist) {
       throw new NotFoundException('Вишлист не найден');
     }
     if (wishlist.owner.id !== userId) {
       throw new ForbiddenException('Нельзя удалять чужие вишлисты');
     }
-    return this.removeOne({ id: wishlistId });
+    await this.removeOne({ id: wishlistId });
+    return wishlist;
   }
 }

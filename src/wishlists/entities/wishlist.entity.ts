@@ -25,7 +25,7 @@ export class Wishlist {
   @Column({ length: 250 })
   name: string;
 
-  @Column({ length: 1500 })
+  @Column({ length: 1500, nullable: true })
   description: string;
 
   @Column()

@@ -133,6 +133,7 @@ export class WishesService {
     if (wish.owner.id !== userId) {
       throw new ForbiddenException('Нельзя удалять чужие подарки');
     }
-    return this.removeOne({ id: wishId });
+    await this.removeOne({ id: wishId });
+    return wish;
   }
 }

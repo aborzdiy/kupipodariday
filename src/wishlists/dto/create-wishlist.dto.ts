@@ -1,6 +1,7 @@
 import {
   IsArray,
   IsNumber,
+  IsOptional,
   IsString,
   IsUrl,
   Length,
@@ -11,6 +12,7 @@ export class CreateWishlistDto {
   @Length(1, 250)
   name: string;
 
+  @IsOptional()
   @IsString()
   @Length(1, 1500)
   description: string;
@@ -20,5 +22,5 @@ export class CreateWishlistDto {
 
   @IsArray()
   @IsNumber({}, { each: true })
-  items: number[];
+  itemsId: number[];
 }
