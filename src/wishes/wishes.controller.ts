@@ -17,11 +17,11 @@ import { CreateWishDto } from './dto/create-wish.dto';
 import { UpdateWishDto } from './dto/update-wish.dto';
 import { User } from '../users/entities/user.entity';
 
-@UseGuards(JwtAuthGuard)
 @Controller('wishes')
 export class WishesController {
   constructor(private wishesService: WishesService) {}
 
+  @UseGuards(JwtAuthGuard)
   @Post()
   create(
     @Request() req: { user: User },
@@ -30,6 +30,7 @@ export class WishesController {
     return this.wishesService.createForUser(createWishDto, req.user);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get()
   findMany() {
     return this.wishesService.findMany({});
@@ -45,6 +46,7 @@ export class WishesController {
     return this.wishesService.findTop();
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get(':id')
   async findOne(@Param('id', ParseIntPipe) id: number) {
     const wish = await this.wishesService.findById(id);
@@ -54,6 +56,7 @@ export class WishesController {
     return wish;
   }
 
+  @UseGuards(JwtAuthGuard)
   @Patch(':id')
   update(
     @Request() req: { user: User },
@@ -63,6 +66,7 @@ export class WishesController {
     return this.wishesService.updateForUser(req.user.id, id, updateWishDto);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Delete(':id')
   remove(
     @Request() req: { user: User },
@@ -71,6 +75,7 @@ export class WishesController {
     return this.wishesService.removeForUser(req.user.id, id);
   }
 
+  @UseGuards(JwtAuthGuard)
   @Post(':id/copy')
   copy(
     @Request() req: { user: User },
